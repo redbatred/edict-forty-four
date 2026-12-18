@@ -45,7 +45,7 @@ A paper is a small resource: a type and a bag of printed fields. There are 11 do
 
 The Code is data. It is a table of 15 rows, each with the day it takes effect, the memo that announces it, the check it makes possible, the requests it applies to, the wording on a citation slip and the line printed in the code book. Rows switch on between day 1 and day 34. To add a rule you add a row.
 
-The rule engine grades a case by reading the papers. It does not trust the generator. A rule that is not yet in force is not in the day's list, so its check never runs, and a citizen can never be refused over something the player was never taught. A few rules read the state of the world rather than the paper: a daily allowance, a quota floor, a district under restrictions. Those are announced in a memo and cannot be found by reading.
+The rule engine grades a case by reading the papers. It does not trust the generator. When the player stamps, the game compares the stamp with the one the engine derives. A wrong approval prints a citation, and a wrong refusal is logged as a grievance. Each case adds its pay to the day's tally whether or not the stamp was right. At the shutter the tally is banked, less a fine for each citation and each grievance. A rule that is not yet in force is not in the day's list, so its check never runs, and a citizen can never be refused over something the player was never taught. A few rules read the state of the world rather than the paper: a daily allowance, a quota floor, a district under restrictions. Those are announced in a memo and cannot be found by reading.
 
 ### Narrative layer
 
@@ -59,11 +59,11 @@ A run is saved to a numbered slot, up to 12 of them, as a plain, versioned confi
 
 ### Localisation
 
-The game is written in English. Prose lives in authored data and not in scene layouts: memos, newspaper stories, endings and dialogue sit in the `data/` and `autoload/` folders. The in-world papers use invented, Romance-flavoured form titles. There are no translation tables yet, and adding them is on the list before a wider release.
+The game is written in English. Prose lives in authored data and not in scene layouts: memos, newspaper stories, endings and dialogue sit in the `data/` and `autoload/` folders. The in-world papers use invented, Romance-flavoured form titles. There are no translation tables yet.
 
 ### Mouse and controller input
 
-The mouse is the original way to play: lift a paper, drag it, pick a question, bring the stamp holder down. A controller is a first-class second way, with two schemes the player chooses between in Settings.
+The mouse is the original way to play: lift a paper, drag it, pick a question, bring the stamp holder down. A controller works too, with two schemes the player chooses between in Settings.
 
 - **Focus mode** (the default): there is no pointer. A highlight snaps between the real things on the screen, and face buttons confirm, approve or deny. The shoulder buttons slide out the stamp tray and cycle between papers.
 - **Free pointer:** the stick drives a cursor that sends the same events a mouse does, so every mouse handler works as it is. A fine-aim button slows it for precise stamping.
@@ -79,13 +79,12 @@ flowchart TD
     A[Morning: newspaper and memo] --> B[Next citizen at the window]
     B --> C[Interview and read the papers]
     C --> D{Stamp: approve or deny}
-    D --> E[Rule engine grades the papers against the Code in force]
-    E -->|Wrong stamp| F[Citation and fine]
-    E -->|Right stamp| G[Wage]
-    F --> H{More citizens?}
-    G --> H
+    D --> E[Rule engine derives the right stamp from the papers and the Code in force]
+    E --> F[Stamp compared with the right one: a mistake prints a citation or a grievance]
+    F --> G[Case pay added to the day's tally]
+    G --> H{More citizens?}
     H -->|Yes| B
-    H -->|No| I[Shutter down: night files, rent, household, quota]
+    H -->|No| I[Shutter down: pay banked less the day's fines, then night files, rent, household, quota]
     I --> J[Autosave]
     J --> K{Day 44?}
     K -->|No| A
